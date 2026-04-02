@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoAudit Pro - Sistema de Auditoria Florestal Completo</title>
+//  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #1b4332; --secondary: #2d6a4f; --danger: #941b1b; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); margin: 0; padding: 20px; color: #333; font-size: 13px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        header { border-bottom: 4px solid var(--primary); margin-bottom: 30px; padding-bottom: 20px; text-align: center; }
+        h1 { color: var(--primary); margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: #fff; border: 1px solid #ddd; padding: 20px; border-radius: 8px; }
+        .section-card { border: 1px solid #ddd; border-radius: 8px; margin-bottom: 30px; overflow: hidden; background: white; }
+        .section-header { background: var(--primary); color: white; padding: 15px 20px; font-weight: bold; font-size: 15px; }
+        .section-content { padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #eee; padding: 12px; text-align: left; vertical-align: top; }
+        th { background: #f8f9fa; color: var(--primary); font-weight: 600; text-transform: uppercase; font-size: 11px; }
+        tr:hover { background-color: #fcfcfc; }
+        .status-n { background-color: #fff5f5 !important; }
+        .fine-text { font-size: 10px; color: var(--danger); font-weight: bold; display: block; margin-top: 5px; }
+        .btn-save { position: fixed; bottom: 30px; right: 30px; background: var(--secondary); color: white; border: none; padding: 18px 35px; border-radius: 50px; cursor: pointer; font-weight: bold; font-size: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000; }
+        .btn-save:hover { background: var(--primary); transform: scale(1.05); transition: 0.3s; }
+        input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .sub-question { padding-left: 25px; font-style: italic; color: #666; }
+        .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .doc-item { padding: 10px; border: 1px solid #f0f0f0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Sistema Integral de Auditoria Ambiental Florestal</h1>
+       </header>
+
+    <div class="dashboard">
+        <div>
+            <canvas id="auditChart" height="180"></canvas>
+        </div>
+        <div id="stats">
+            <h3>Resumo da Auditoria</h3>
+            <p>Total de Quesitos: <span id="statTotal">0</span></p>
+            <p>Conformes (S): <span id="statS" style="color: green; font-weight: bold;">0</span></p>
+            <p>Não Conformes (N): <span id="statN" style="color: red; font-weight: bold;">0</span></p>
+            <p>Pendentes/NA: <span id="statP">0</span></p>
+            <hr>
+            <p><strong>Nível de Risco:</strong> <span id="riskLevel">-</span></p>
+        </div>
+    </div>
+
+    <form id="auditForm">
+        <div class="section-card">
+            <div class="section-header">ANEXO I - Cadastro da Propriedade</div>
+            <div class="section-content">
+                <table style="border:none;">
+                    <tr style="border:none;">
+                        <td style="border:none;">Data: <input type="date"></td>
+                        <td style="border:none;">Responsáveis: <input type="text" placeholder="Nomes dos auditores"></td>
+                        <td style="border:none;">Denominação: <input type="text" placeholder="Nome da Fazenda"></td>
+                    </tr>
+                    <tr style="border:none;">
+                        <td style="border:none;">Município: <input type="text"></td>
+                        <td style="border:none;">Comarca: <input type="text"></td>
+                        <td style="border:none;">UTM: <input type="text"></td>
+                    </tr>
+                </table>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px;">
+                    <div>Área Medida (ha): <input type="text"></div>
+                    <div>Área Documentada: <input type="text"></div>
+                    <div>Mata Nativa (ha): <input type="text"></div>
+                    <div>Outras APPs: <input type="text"></div>
+                </div>
+
+                <h4>Documentos Obrigatórios (Anexar/Validar)</h4>
+                <div class="doc-grid">
+                    <div class="doc-item"><input type="checkbox"> Mapa Altimétrico / Memorial</div>
+                    <div class="doc-item"><input type="checkbox"> Títulos de Posse/Propriedade</div>
+                    <div class="doc-item"><input type="checkbox"> Localização de Rios/Nascentes</div>
+                    <div class="doc-item"><input type="checkbox"> Localização de Mata Nativa</div>
+                    <div class="doc-item"><input type="checkbox"> Estradas e Aceiros</div>
+                    <div class="doc-item"><input type="checkbox"> Minas e Cascalheiras</div>
+                    <div class="doc-item"><input type="checkbox"> Proximidade de Unid. Conservação</div>
+                    <div class="doc-item"><input type="checkbox"> Carta Topográfica IBGE</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">ANEXO II - Matriz de Legislação Aplicável</div>
+            <div class="section-content">
+                <table id="legalTable">
+                    <thead>
+                        <tr>
+                            <th>Norma / Lei</th>
+                            <th>Artigos / Referências Base</th>
+                            <th>Status</th>
+                            <th>Evidência</th>
+                        </tr>
+                    </thead>
+                    <tbody id="legalBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">ANEXO III & IV - Questionário Administrativo e de Gestão</div>
+            <div class="section-content">
+                <table id="adminTable">
+                    <thead>
+                        <tr>
+                            <th>Quesito de Gestão Ambiental</th>
+                            <th>Status</th>
+                            <th>Evidência / Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">ANEXO V - Matriz de Orientação de Infrações e Sanções Ambientais</div>
+            <div class="section-content">
+                <p><small>*Valores baseados no Decreto de Infrações Ambientais e Protocolos de Silvicultura.</small></p>
+                <table id="vTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">Item</th>
+                            <th width="55%">Descrição da Infração Potencial</th>
+                            <th width="25%">Sanção / Multa Estimada</th>
+                            <th width="15%">Risco Detectado?</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-header">ANEXO VII - Checklist Exaustivo de Verificação em Campo</div>
+            <div class="section-content">
+                <table id="viiTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">Ref</th>
+                            <th width="65%">Ponto de Verificação Técnica</th>
+                            <th width="10%">S/N/NA</th>
+                            <th width="20%">Foto / Documento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="viiBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>
+
+<button class="btn-save" onclick="exportLog()">GERAR RELATÓRIO FINAL (LOG)</button>
+
+<script>
+// --- DADOS EXAUSTIVOS ---
+
+const leis = [
+    {n: "Constituição Federal", r: "Art. 5, 22, 23, 30, 225"},
+    {n: "Lei de Agrotóxicos", r: "Lei 7.802/89, Dec 4.074/02"},
+    {n: "Lei de Águas", r: "Dec 24.643/34, Lei 9.433/97, 9.966/00"},
+    {n: "Código de Minas", r: "Dec-lei 227/67"},
+    {n: "Crimes Ambientais", r: "Lei 9.605/98"},
+    {n: "Flora / Código Florestal", r: "Lei 12.651/12"},
+    {n: "PNMA", r: "Lei 6.938/81, Dec 99.274/90"},
+    {n: "Proteção à Fauna", r: "Lei 5.197/67"},
+    {n: "SNUC", r: "Lei 9.985/00"},
+    {n: "Estatuto das Cidades", r: "Lei 10.257/01"}
+];
+
+const admin = [
+    "Possui Licenciamento Ambiental (LP, LI ou LO)?",
+    "Apresenta Organograma com responsabilidades ambientais definidas?",
+    "Possui Fluxograma do processo produtivo?",
+    "Mantém Inventário de Poluentes (Líquidos, Sólidos, Gasosos)?",
+    "Possui Registro de Acidentes e Incidentes Ambientais?",
+    "Apresenta Registros de Treinamentos de funcionários?",
+    "Possui Planos de Contingência e Emergência?",
+    "Faz Monitoramento periódico de Ruídos e Emissões?",
+    "Possui Manifesto de Transporte de Resíduos (MTR)?",
+    "Mantém Higiene e Saúde Ocupacional em conformidade?"
+];
+
+const anexoV = [
+    {id:1, d:"Danificação de abrigos de fauna silvestre nativa", m:"R$ 500 a R$ 5.000"},
+    {id:2, d:"Atividade de caça ou apanhe de espécimes", m:"R$ 500 a R$ 5.000"},
+    {id:3, d:"Animais mutilados por operações da empresa", m:"R$ 500 a R$ 2.000"},
+    {id:4, d:"Perecimento de fauna aquática por efluentes/carreamento", m:"R$ 5.000 a R$ 1.000.000"},
+    {id:5, d:"Destruição ou danificação de APP ou Mata Nativa", m:"R$ 1.500 a R$ 50.000/ha"},
+    {id:6, d:"Corte de vegetação em APP sem autorização", m:"R$ 1.500 a R$ 5.000/ha"},
+    {id:7, d:"Uso/Venda/Soltura de balões", m:"R$ 1.000 a R$ 10.000"},
+    {id:8, d:"Extração de minerais (cascalho) em APP sem licença", m:"R$ 1.500/ha"},
+    {id:9, d:"Corte/Queima de madeira de lei sem autorização", m:"R$ 500/m³"},
+    {id:10, d:"Depósito de madeira/carvão sem comprovante de origem", m:"R$ 100 a R$ 500/unid"},
+    {id:11, d:"Plantio florestal em APP ou Reserva Legal", m:"R$ 300/ha"},
+    {id:12, d:"Destruição de plantas ornamentais ou árvores isoladas", m:"R$ 500/árvore"},
+    {id:13, d:"Danificação de florestas fixadoras de dunas ou mangues", m:"R$ 1.500/ha"},
+    {id:14, d:"Uso de motosserra sem licença/registro", m:"R$ 500/unid"},
+    {id:15, d:"Contaminação de mananciais de abastecimento", m:"Até R$ 50.000.000"},
+    {id:16, d:"Lançamento inadequado de resíduos sólidos/óleos", m:"Até R$ 50.000.000"},
+    {id:17, d:"Extração mineral sem plano de recuperação (PRAD)", m:"R$ 1.500/ha"},
+    {id:18, d:"Operação poluidora sem licença ambiental", m:"R$ 500 a R$ 10.000.000"},
+    {id:19, d:"Fogueiras ou queimadas sem precaução", m:"R$ 1.000/ha"},
+    {id:20, d:"Atividade em Unidade de Conservação ou entorno", m:"R$ 200 a R$ 50.000"},
+    {id:21, d:"Supressão/Alteração de Reserva Legal", m:"R$ 1.000 a R$ 3.000/ha"},
+    {id:22, d:"Negligência no combate a pragas florestais", m:"R$ 5.000 a R$ 2.000.000"},
+    {id:23, d:"Destinação inadequada de embalagens de agrotóxicos", m:"R$ 500 a R$ 2.000.000"},
+    {id:24, d:"Falta de cadastro no CTF/IBAMA", m:"R$ 500 a R$ 10.000.000"},
+    {id:25, d:"Falta de sinalização/proteção no uso de agrotóxicos", m:"R$ 1.000 a R$ 50.000.000"},
+    {id:26, d:"Abandono de substâncias tóxicas nas frentes de trabalho", m:"R$ 500 a R$ 10.000.000"}
+];
+
+const anexoVII = [
+    {id:"1", q:"Há estudo de identificação de abrigos de fauna silvestre?"},
+    {id:"1.a", q:"Há indícios de danificação de abrigos identificados?"},
+    {id:"2", q:"Há indícios de atividade de caça ou apanhe?"},
+    {id:"2.a", q:"Há restos de animais silvestres mortos na propriedade?"},
+    {id:"3", q:"Há evidências de animais feridos por máquinas/operações?"},
+    {id:"4", q:"Ocorreu morte de fauna aquática por efluentes/carreamento?"},
+    {id:"4.a", q:"Foi realizada análise da água nos pontos críticos?"},
+    {id:"5", q:"APP e Mata Nativa estão identificadas no mapa oficial?"},
+    {id:"5.a", q:"A demarcação em campo coincide com o memorial descritivo?"},
+    {id:"6", q:"Existe corte de vegetação em APP?"},
+    {id:"6.a", q:"Existe autorização oficial para esse corte?"},
+    {id:"7", q:"Há uso ou vestígios de balões na área florestal?"},
+    {id:"8", q:"Existe extração de cascalho em APP?"},
+    {id:"9", q:"Há desmate de madeira de lei?"},
+    {id:"10", q:"Depósito de madeira possui DOF/Guia de Origem?"},
+    {id:"11", q:"Há plantio de Pinus/Eucalyptus dentro da APP?"},
+    {id:"12", q:"Há lesão a árvores isoladas imunes de corte?"},
+    {id:"13", q:"Há danos em manguezais ou dunas?"},
+    {id:"14", q:"As motosserras têm LPU (Licença de Porte e Uso)?"},
+    {id:"15", q:"Há risco de contaminação de rios de abastecimento?"},
+    {id:"16", q:"Há descarte de óleos lubrificantes no solo?"},
+    {id:"17", q:"A extração mineral possui Plano de Recuperação (PRAD)?"},
+    {id:"18", q:"A licença de operação (LO) está válida?"},
+    {id:"18.a", q:"A empresa está regular no CTF/IBAMA?"},
+    {id:"19", q:"Há restos de fogueiras em locais não autorizados?"},
+    {id:"20", q:"A área está em entorno de Unidade de Conservação?"},
+    {id:"20.a", q:"Animais domésticos estão degradando áreas protegidas?"},
+    {id:"21", q:"A Reserva Legal (RL) foi alterada?"},
+    {id:"21.a", q:"A Reserva Legal está averbada no registro imobiliário?"},
+    {id:"21.b", q:"Há manejo na RL sem autorização do órgão estadual?"},
+    {id:"22", q:"Há controle efetivo contra pragas florestais?"},
+    {id:"23", q:"Há uso de agrotóxicos na propriedade?"},
+    {id:"23.a", q:"As embalagens vazias são devolvidas corretamente?"},
+    {id:"25", q:"Há sinalização nas áreas onde se aplicou veneno?"},
+    {id:"26", q:"Substâncias nocivas são deixadas nas frentes de trabalho?"}
+];
+
+// --- LÓGICA DO SISTEMA ---
+
+function render() {
+    const lBody = document.getElementById('legalBody');
+    leis.forEach(l => {
+        lBody.innerHTML += `<tr><td>${l.n}</td><td>${l.r}</td><td>${sel()}</td><td><input type="text" placeholder="Obs/Doc"></td></tr>`;
+    });
+
+    const aBody = document.getElementById('adminBody');
+    admin.forEach(q => {
+        aBody.innerHTML += `<tr><td>${q}</td><td>${sel()}</td><td><input type="text"></td></tr>`;
+    });
+
+    const vBody = document.getElementById('vBody');
+    anexoV.forEach(v => {
+        vBody.innerHTML += `<tr><td>${v.id}</td><td>${v.d}</td><td class="fine-text">${v.m}</td><td><select class="audit-sel" onchange="update()"><option value="NAO">Não</option><option value="SIM">SIM</option></select></td></tr>`;
+    });
+
+    const viiBody = document.getElementById('viiBody');
+    anexoVII.forEach(f => {
+        const sub = f.id.includes('.') ? 'sub-question' : '';
+        viiBody.innerHTML += `<tr><td>${f.id}</td><td class="${sub}">${f.q}</td><td>${sel()}</td><td><input type="file"></td></tr>`;
+    });
+    update();
+}
+
+function sel() {
+    return `<select class="audit-sel" onchange="update()"><option value="P">Pendente</option><option value="S">S</option><option value="N">N</option><option value="NA">NA</option></select>`;
+}
+
+let chart;
+function update() {
+    const all = document.querySelectorAll('.audit-sel');
+    let s=0, n=0, p=0;
+    
+    all.forEach(sel => {
+        if(sel.value === 'S' || sel.value === 'NAO') s++;
+        else if(sel.value === 'N' || sel.value === 'SIM') {
+            n++;
+            sel.parentElement.parentElement.classList.add('status-n');
+        } else {
+            p++;
+            sel.parentElement.parentElement.classList.remove('status-n');
+        }
+    });
+
+    document.getElementById('statTotal').innerText = all.length;
+    document.getElementById('statS').innerText = s;
+    document.getElementById('statN').innerText = n;
+    document.getElementById('statP').innerText = p;
+
+    const risk = document.getElementById('riskLevel');
+    if(n > 5) { risk.innerText = "CRÍTICO / ALTO RISCO"; risk.style.color = "red"; }
+    else if(n > 0) { risk.innerText = "MODERADO"; risk.style.color = "orange"; }
+    else { risk.innerText = "BAIXO / CONFORME"; risk.style.color = "green"; }
+
+    const ctx = document.getElementById('auditChart').getContext('2d');
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Conforme', 'Não Conforme', 'Pendente'],
+            datasets: [{ data: [s, n, p], backgroundColor: ['#2d6a4f', '#941b1b', '#ffb703'] }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+function exportLog() {
+    let log = "=== RELATÓRIO DE AUDITORIA AMBIENTAL CONSOLIDADO ===\n";
+    log += "Data do Relatório: " + new Date().toLocaleString() + "\n";
+    log += "--------------------------------------------------\n\n";
+    
+    const rows = document.querySelectorAll('tr');
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if(cells.length > 1) {
+            const desc = (cells[1].innerText || cells[0].innerText).trim();
+            const status = row.querySelector('select')?.value || "-";
+            log += `[${status}] ${desc.substring(0, 100)}\n`;
+        }
+    });
+
+    const blob = new Blob([log], {type: "text/plain"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Auditoria_Florestal_Log.txt";
+    a.click();
+}
+
+window.onload = render;
+</script>
+</body>
+</html>
